@@ -1,7 +1,10 @@
 node_modules/
 dist/
 dist-singlefile/
+dist-jw/
+dist-jw-singlefile/
 blackout-offline.html
 folio-offline.html
+folio-jw-offline.html
 .DS_Store
 *.log

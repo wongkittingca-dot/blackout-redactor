@@ -683,10 +683,10 @@ export function createSignController(ctx) {
               <div id="sign-dropzone" class="dropzone">
                 <input id="sign-file-input" class="dropzone-file-input" type="file" aria-label="Choose a PDF to sign or stamp" />
                 <div class="dropzone-icon" aria-hidden="true">
-                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M12 20h9"/>
-                    <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>
-                  </svg>
+                  ${
+                    ICONS.signHero ||
+                    `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>`
+                  }
                 </div>
                 <p class="dropzone-title">${
                   sign.loading ? escapeHtml(sign.loading) : 'Select a PDF from device'
@@ -780,13 +780,13 @@ export function createSignController(ctx) {
                     }" type="button" data-sign-tool="signature">${ICONS.draw}<span>Sign</span></button>
                     <button class="chip-btn ${
                       sign.activeTool === 'text' ? 'danger-active' : ''
-                    }" type="button" data-sign-tool="text">Text</button>
+                    }" type="button" data-sign-tool="text">${ICONS.textFields ? `${ICONS.textFields}<span>Text</span>` : 'Text'}</button>
                     <button class="chip-btn ${
                       sign.activeTool === 'date' ? 'danger-active' : ''
-                    }" type="button" data-sign-tool="date">Date</button>
+                    }" type="button" data-sign-tool="date">${ICONS.calendar ? `${ICONS.calendar}<span>Date</span>` : 'Date'}</button>
                     <button class="chip-btn ${
                       sign.activeTool === 'check' ? 'danger-active' : ''
-                    }" type="button" data-sign-tool="check">✓</button>
+                    }" type="button" data-sign-tool="check" aria-label="Checkmark">${ICONS.check || '✓'}</button>
                   </div>
 
                   ${

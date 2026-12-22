@@ -17,6 +17,16 @@ const ORG_ICONS = {
 
 export function createOrganizeController(ctx) {
   const { escapeHtml, formatBytes, renderModeSwitcher, ICONS, onRender, onOpenInRedact, onOpenInSign } = ctx;
+  const orgIcons = {
+    left: ICONS.left || ORG_ICONS.left,
+    right: ICONS.right || ORG_ICONS.right,
+    rotate: ICONS.rotate || ORG_ICONS.rotate,
+    dup: ICONS.dup || ORG_ICONS.dup,
+    del: ICONS.del || ORG_ICONS.del,
+    hero:
+      ICONS.organizeHero ||
+      `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>`,
+  };
 
   const org = {
     doc: null, // { fileName, fileSize, arrayBuffer, pdfProxy, originalPageCount }
@@ -313,12 +323,7 @@ export function createOrganizeController(ctx) {
               <div id="org-dropzone" class="dropzone">
                 <input id="org-file-input" class="dropzone-file-input" type="file" aria-label="Choose a PDF to organize or split" />
                 <div class="dropzone-icon" aria-hidden="true">
-                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-                    <rect x="3" y="3" width="7" height="9" rx="1.5"/>
-                    <rect x="14" y="3" width="7" height="5" rx="1.5"/>
-                    <rect x="14" y="12" width="7" height="9" rx="1.5"/>
-                    <rect x="3" y="16" width="7" height="5" rx="1.5"/>
-                  </svg>
+                  ${orgIcons.hero}
                 </div>
                 <p class="dropzone-title">${
                   org.loading ? escapeHtml(org.loading) : 'Select a PDF from device'
@@ -400,7 +405,7 @@ export function createOrganizeController(ctx) {
               <div class="toolbar-group">
                 <button id="btn-org-rot-sel" class="chip-btn" type="button" ${
                   selectedCount > 0 ? '' : 'disabled'
-                }>${ORG_ICONS.rotate}<span>Rotate 90°</span></button>
+                }>${orgIcons.rotate}<span>Rotate 90°</span></button>
                 <button id="btn-org-del-sel" class="chip-btn" type="button" ${
                   selectedCount > 0 && selectedCount < org.pages.length ? '' : 'disabled'
                 }>Delete (${selectedCount})</button>
@@ -435,15 +440,15 @@ export function createOrganizeController(ctx) {
                 <div class="org-card-actions">
                   <button class="org-action-btn" type="button" data-org-left="${idx}" ${
                   idx === 0 ? 'disabled' : ''
-                } title="Move earlier" aria-label="Move page ${idx + 1} earlier">${ORG_ICONS.left}</button>
+                } title="Move earlier" aria-label="Move page ${idx + 1} earlier">${orgIcons.left}</button>
                   <button class="org-action-btn" type="button" data-org-right="${idx}" ${
                   idx === org.pages.length - 1 ? 'disabled' : ''
-                } title="Move later" aria-label="Move page ${idx + 1} later">${ORG_ICONS.right}</button>
-                  <button class="org-action-btn" type="button" data-org-rot="${idx}" title="Rotate 90°" aria-label="Rotate page ${idx + 1} 90 degrees">${ORG_ICONS.rotate}</button>
-                  <button class="org-action-btn" type="button" data-org-dup="${idx}" title="Duplicate page" aria-label="Duplicate page ${idx + 1}">${ORG_ICONS.dup}</button>
+                } title="Move later" aria-label="Move page ${idx + 1} later">${orgIcons.right}</button>
+                  <button class="org-action-btn" type="button" data-org-rot="${idx}" title="Rotate 90°" aria-label="Rotate page ${idx + 1} 90 degrees">${orgIcons.rotate}</button>
+                  <button class="org-action-btn" type="button" data-org-dup="${idx}" title="Duplicate page" aria-label="Duplicate page ${idx + 1}">${orgIcons.dup}</button>
                   <button class="org-action-btn danger" type="button" data-org-del="${idx}" ${
                   org.pages.length <= 1 ? 'disabled' : ''
-                } title="Delete page" aria-label="Delete page ${idx + 1}">${ORG_ICONS.del}</button>
+                } title="Delete page" aria-label="Delete page ${idx + 1}">${orgIcons.del}</button>
                 </div>
               </div>
             `

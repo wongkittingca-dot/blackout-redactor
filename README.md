@@ -2,11 +2,13 @@
 
 A 100% offline, on-device Progressive Web App (PWA) for Android and desktop browsers to **redact, merge, organize, split, sign, fill, and watermark** **PDF, DOCX, DOC, HTML, MD, ME, and TXT** documents. Zero files or text ever leave your device.
 
-**Live App (Installable PWA):** https://wongkittingca-dot.github.io/blackout-redactor/
+**Live App (Installable PWA):**
+- **Japandi Edition (Default):** https://wongkittingca-dot.github.io/blackout-redactor/
+- **JW Brand Kit Edition (Alternative UI):** https://wongkittingca-dot.github.io/blackout-redactor/jw/
 
 ## Install on Android Home Screen
 
-1. Open **https://wongkittingca-dot.github.io/blackout-redactor/** in **Chrome** on your Android phone.
+1. Open **https://wongkittingca-dot.github.io/blackout-redactor/** (or the `/jw/` edition) in **Chrome** on your Android phone.
 2. Tap the **⋮** menu (top right) → **Add to Home screen** → **Install** (or **Install app**).
 3. Launch **Folio** directly from your Home Screen — it runs full-screen and works completely offline in airplane mode.
 
@@ -43,9 +45,10 @@ npm test
 npm run dev
 ```
 
-To rebuild the GitHub Pages bundle (`docs/`) and single-file offline HTML (`dist-singlefile/index.html`):
+To rebuild both GitHub Pages editions (`docs/` and `docs/jw/`) and single-file offline bundles:
 
 ```bash
 npm run build:all
-rm -rf docs && cp -r dist docs && touch docs/.nojekyll
+npm run build:jw:all
+rm -rf docs && cp -r dist docs && mkdir -p docs/jw && cp -r dist-jw/* docs/jw/ && touch docs/.nojekyll
 ```

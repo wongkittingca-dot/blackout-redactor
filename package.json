@@ -8,6 +8,9 @@
     "build": "vite build",
     "build:singlefile": "BUILD_SINGLEFILE=1 vite build",
     "build:all": "npm run build && npm run build:singlefile",
+    "build:jw": "vite build -c vite.jw.config.js",
+    "build:jw:singlefile": "BUILD_SINGLEFILE=1 vite build -c vite.jw.config.js",
+    "build:jw:all": "npm run build:jw && npm run build:jw:singlefile",
     "preview": "vite preview --host 0.0.0.0",
     "test": "vitest run"
   },
