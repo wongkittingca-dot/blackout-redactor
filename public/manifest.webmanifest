@@ -1,0 +1,45 @@
+{
+  "name": "Folio — Offline Document Studio",
+  "short_name": "Folio",
+  "description": "100% offline on-device document studio: redact, merge, organize, split, sign, and watermark PDF, DOCX, DOC, HTML, MD, ME, and TXT.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#F6F4EF",
+  "theme_color": "#1F1E1B",
+  "categories": ["utilities", "productivity", "security"],
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ],
+  "file_handlers": [
+    {
+      "action": "./",
+      "accept": {
+        "application/pdf": [".pdf"],
+        "text/html": [".html", ".htm"],
+        "application/msword": [".doc"],
+        "application/vnd.openxmlformats-officedocument.wordprocessingml.document": [".docx"],
+        "text/markdown": [".md", ".markdown"],
+        "text/plain": [".txt", ".me"]
+      }
+    }
+  ]
+}

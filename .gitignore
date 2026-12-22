@@ -1,0 +1,7 @@
+node_modules/
+dist/
+dist-singlefile/
+blackout-offline.html
+folio-offline.html
+.DS_Store
+*.log

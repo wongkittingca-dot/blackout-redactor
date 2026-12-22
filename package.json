@@ -1,0 +1,25 @@
+{
+  "name": "local-doc-redactor",
+  "version": "1.0.0",
+  "description": "Folio — Offline Document Studio: redact, merge, organize, split, sign, and watermark documents 100% locally.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "build": "vite build",
+    "build:singlefile": "BUILD_SINGLEFILE=1 vite build",
+    "build:all": "npm run build && npm run build:singlefile",
+    "preview": "vite preview --host 0.0.0.0",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "jszip": "^3.10.2",
+    "pdf-lib": "^1.17.1",
+    "pdfjs-dist": "^6.5.438"
+  },
+  "devDependencies": {
+    "happy-dom": "^21.0.4",
+    "vite": "^8.4.5",
+    "vite-plugin-singlefile": "^2.3.4",
+    "vitest": "^5.1.2"
+  }
+}
