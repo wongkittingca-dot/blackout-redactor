@@ -86,6 +86,7 @@ export function createSignController(ctx) {
     dateDraft: getTodayIso(),
     inkColor: '#1F1E1B',
     savedSignature: savedSig, // { dataUrl, aspect }
+    rememberSignature: Boolean(savedSig),
     showSigPad: false,
     sigPadColor: '#1F1E1B',
     watermark: {
@@ -139,12 +140,29 @@ export function createSignController(ctx) {
     requestAnimationFrame(() => renderCanvases());
   }
 
+  function syncSignatureStorage() {
+    try {
+      if (sign.rememberSignature && sign.savedSignature) {
+        localStorage.setItem('folio_saved_sig', JSON.stringify(sign.savedSignature));
+        localStorage.removeItem('blackout_saved_sig');
+      } else {
+        localStorage.removeItem('folio_saved_sig');
+        localStorage.removeItem('blackout_saved_sig');
+      }
+    } catch {}
+  }
+
   function persistSignature(sigObj) {
     sign.savedSignature = sigObj;
-    try {
-      if (sigObj) localStorage.setItem('folio_saved_sig', JSON.stringify(sigObj));
-      else localStorage.removeItem('folio_saved_sig');
-    } catch {}
+    syncSignatureStorage();
+  }
+
+  function clearSavedSignature() {
+    sign.savedSignature = null;
+    if (sign.activeTool === 'signature') sign.activeTool = 'select';
+    syncSignatureStorage();
+    onRender();
+    requestAnimationFrame(() => renderCanvases());
   }
 
   async function openPdf(file) {
@@ -536,6 +554,24 @@ export function createSignController(ctx) {
               Upload PNG
               <input id="sig-upload-input" class="dropzone-file-input" type="file" accept="image/png,image/jpeg,image/webp" />
             </label>
+            ${
+              sign.savedSignature
+                ? `<button id="btn-clear-saved-sig" class="btn-secondary" style="min-height:38px;font-size:12.5px;padding:0 12px;" type="button" title="Remove signature from memory and device storage">Clear</button>`
+                : ''
+            }
+          </div>
+          <div class="switch-row" style="margin-top:8px;padding-bottom:0;">
+            <div class="switch-label">
+              <strong>Remember signature</strong>
+              <span>${
+                sign.rememberSignature
+                  ? 'Saved in browser storage on this device'
+                  : 'Session only (cleared when tab closes)'
+              }</span>
+            </div>
+            <input id="toggle-remember-sig" class="match-checkbox" type="checkbox" ${
+              sign.rememberSignature ? 'checked' : ''
+            } />
           </div>
         </div>
 
@@ -950,6 +986,15 @@ export function createSignController(ctx) {
               </div>
               <button id="btn-clear-sigpad" class="chip-btn" type="button">Clear</button>
             </div>
+            <div class="switch-row" style="margin-bottom:14px;padding:6px 0 0;">
+              <div class="switch-label">
+                <strong>Remember on this device</strong>
+                <span>Off = this session only (RAM)</span>
+              </div>
+              <input id="sigpad-remember-check" class="match-checkbox" type="checkbox" ${
+                sign.rememberSignature ? 'checked' : ''
+              } />
+            </div>
             <div class="modal-actions">
               <button id="btn-save-sigpad" class="btn-primary" type="button">Use Signature</button>
               <button id="btn-cancel-sigpad" class="btn-secondary" type="button">Cancel</button>
@@ -1205,6 +1250,13 @@ export function createSignController(ctx) {
     };
     document.getElementById('btn-open-sigpad')?.addEventListener('click', openPad);
     document.getElementById('btn-inline-sigpad')?.addEventListener('click', openPad);
+    document.getElementById('btn-clear-saved-sig')?.addEventListener('click', clearSavedSignature);
+    document.getElementById('toggle-remember-sig')?.addEventListener('change', (e) => {
+      sign.rememberSignature = e.target.checked;
+      syncSignatureStorage();
+      onRender();
+      requestAnimationFrame(() => renderCanvases());
+    });
 
     // Upload PNG signature
     document.getElementById('sig-upload-input')?.addEventListener('change', (e) => {
@@ -1235,6 +1287,10 @@ export function createSignController(ctx) {
 
     // Signature Pad Modal events
     if (sign.showSigPad) {
+      document.getElementById('sigpad-remember-check')?.addEventListener('change', (e) => {
+        sign.rememberSignature = e.target.checked;
+        syncSignatureStorage();
+      });
       document.querySelectorAll('[data-sigpad-color]').forEach((b) =>
         b.addEventListener('click', () => {
           sign.sigPadColor = b.getAttribute('data-sigpad-color');

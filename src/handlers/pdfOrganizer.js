@@ -63,6 +63,7 @@ export async function loadPdfForOrganize(file) {
     data: dataCopy,
     disableWorkerRendering: true,
     useSystemFonts: true,
+    isEvalSupported: false,
   });
   const pdfProxy = await loadingTask.promise;
 

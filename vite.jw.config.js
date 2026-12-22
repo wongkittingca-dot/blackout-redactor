@@ -2,6 +2,7 @@ import { defineConfig } from 'vite';
 import { viteSingleFile } from 'vite-plugin-singlefile';
 import fs from 'node:fs';
 import path from 'node:path';
+import { strictCspPlugin } from './vite.csp.js';
 
 const isSingleFile = process.env.BUILD_SINGLEFILE === '1';
 const outDirName = isSingleFile ? 'dist-jw-singlefile' : 'dist-jw';
@@ -10,6 +11,7 @@ export default defineConfig({
   base: './',
   publicDir: 'public-jw',
   plugins: [
+    strictCspPlugin(isSingleFile),
     ...(isSingleFile ? [viteSingleFile()] : []),
     {
       name: 'rename-jw-html-to-index',

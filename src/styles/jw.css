@@ -1,9 +1,17 @@
 /* ==========================================================================
    Folio — Offline Document Studio (JW Brand Kit v4.0 Edition)
    Style: Neo-Swiss Bauhaus Flat Vector | 0px Border Radius | No Shadows
-   Font: Strictly Inter + Noto Sans TC (Zero Monospace)
+   Font: Strictly Inter (Locally Bundled) + Local CJK Sans Fallback (Zero Monospace)
    Palette: #1C70DA (Blue), #FC6A49 (Coral), #2AB56B (Green), #FFDE15 (Yellow), #EEEEEE (Gray)
    ========================================================================== */
+
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("@fontsource-variable/inter/files/inter-latin-wght-normal.woff2") format("woff2-variations");
+}
 
 :root {
   --brand-blue: #1C70DA;

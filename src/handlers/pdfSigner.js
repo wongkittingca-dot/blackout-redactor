@@ -236,6 +236,7 @@ export async function exportSignedPdf(
       data: new Uint8Array(finalBytes.slice(0)),
       disableWorkerRendering: true,
       useSystemFonts: true,
+      isEvalSupported: false,
     });
     const signedProxy = await loadingTask.promise;
     const flatPdf = await PDFDocument.create();

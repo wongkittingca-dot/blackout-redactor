@@ -204,6 +204,7 @@ export async function loadPdfDocument(file) {
     data: dataCopy,
     disableWorkerRendering: true,
     useSystemFonts: true,
+    isEvalSupported: false,
   });
   const pdfProxy = await loadingTask.promise;
 

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'folio-jw-studio-v1';
+const CACHE_NAME = 'folio-jw-studio-v2';
 
 const CORE_ASSETS = [
   './',
@@ -26,6 +26,21 @@ self.addEventListener('install', (event) => {
             .filter(Boolean);
           if (assetUrls.length > 0) {
             await cache.addAll(assetUrls).catch(() => {});
+            for (const assetUrl of assetUrls) {
+              if (!assetUrl.endsWith('.css')) continue;
+              try {
+                const cssRes = await cache.match(assetUrl);
+                if (!cssRes) continue;
+                const cssText = await cssRes.text();
+                const fontMatches = cssText.match(/url\(([^)]+\.woff2[^)]*)\)/g) || [];
+                const fontUrls = fontMatches
+                  .map((m) => m.replace(/^url\(["']?|["']?\)$/g, ''))
+                  .map((u) => new URL(u, new URL(assetUrl, self.location.href)).href);
+                if (fontUrls.length > 0) {
+                  await cache.addAll(fontUrls).catch(() => {});
+                }
+              } catch {}
+            }
           }
         }
       } catch {
