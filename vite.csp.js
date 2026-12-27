@@ -6,7 +6,7 @@ export function strictCspPlugin(isSingleFile) {
   const csp = isSingleFile
     ? [
         "default-src 'none'",
-        "script-src 'unsafe-inline'",
+        "script-src 'unsafe-inline' 'wasm-unsafe-eval'",
         "style-src 'unsafe-inline'",
         "img-src data: blob:",
         "font-src data:",
@@ -20,7 +20,7 @@ export function strictCspPlugin(isSingleFile) {
       ].join('; ')
     : [
         "default-src 'self'",
-        "script-src 'self'",
+        "script-src 'self' 'wasm-unsafe-eval'",
         "style-src 'self' 'unsafe-inline'",
         "img-src 'self' data: blob:",
         "font-src 'self' data:",

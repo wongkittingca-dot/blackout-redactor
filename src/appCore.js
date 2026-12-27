@@ -18,6 +18,8 @@ import {
 import { createHistoryManager } from './state/history.js';
 import { createOrganizeController } from './views/organizeView.js';
 import { createSignController } from './views/signView.js';
+import { createViewEditController } from './views/viewEditView.js';
+import { createOcrController } from './views/ocrView.js';
 
 const JW_LOGO_MARK_SVG = `<svg viewBox="0 0 512 248" fill="none" role="img" aria-label="JW Brand Logo"><path d="M56 0 H81 A6 6 0 0 1 87 6 V52 A56 56 0 0 0 143 108 H202 A46 46 0 0 1 248 154 V240 A8 8 0 0 1 240 248 H8 A8 8 0 0 1 0 240 V56 A56 56 0 0 1 56 0 Z" fill="#1C70DA"/><path d="M148.5 0 H242 A6 6 0 0 1 248 6 V46.5 A46.5 46.5 0 0 1 201.5 93 H148.5 A46.5 46.5 0 0 1 102 46.5 A46.5 46.5 0 0 1 148.5 0 Z" fill="#FFDE15"/><path d="M271 0 H504 A8 8 0 0 1 512 8 V241 A7 7 0 0 1 505 248 H486 A46 46 0 0 1 440 202 V143 A50 50 0 0 0 390 93 H310 A46 46 0 0 1 264 47 V7 A7 7 0 0 1 271 0 Z" fill="#FC6A49"/><path d="M311 108 H377 A47 47 0 0 1 424 155 V241 A7 7 0 0 1 417 248 H271 A7 7 0 0 1 264 241 V155 A47 47 0 0 1 311 108 Z" fill="#2AB56B"/></svg>`;
 
@@ -710,7 +712,10 @@ function renderTopBar() {
 
 function renderModeSwitcher() {
   return `
-    <nav class="mode-switcher mode-4" aria-label="Tool mode">
+    <nav class="mode-switcher mode-6" aria-label="Tool mode">
+      <button type="button" class="mode-btn ${
+        state.appMode === 'view' ? 'active' : ''
+      }" data-mode="view">${isJw && ICONS.viewMode ? ICONS.viewMode : ''}<span>View</span></button>
       <button type="button" class="mode-btn ${
         state.appMode === 'redact' ? 'active' : ''
       }" data-mode="redact">${isJw && ICONS.redactMode ? ICONS.redactMode : ''}<span>Redact</span></button>
@@ -723,6 +728,9 @@ function renderModeSwitcher() {
       <button type="button" class="mode-btn ${
         state.appMode === 'sign' ? 'active' : ''
       }" data-mode="sign">${isJw && ICONS.signMode ? ICONS.signMode : ''}<span>Sign</span></button>
+      <button type="button" class="mode-btn ${
+        state.appMode === 'ocr' ? 'active' : ''
+      }" data-mode="ocr">${isJw && ICONS.ocrMode ? ICONS.ocrMode : ''}<span>OCR</span></button>
     </nav>
   `;
 }
@@ -1814,6 +1822,34 @@ async function handoffToSign(file) {
   await signCtrl.openPdf(file);
 }
 
+function handoffToViewText(text, fileName) {
+  state.appMode = 'view';
+  window.scrollTo(0, 0);
+  viewCtrl.openFromText(text, fileName);
+}
+
+const viewCtrl = createViewEditController({
+  escapeHtml,
+  formatBytes,
+  renderModeSwitcher,
+  ICONS,
+  onRender: () => render(),
+  onOpenInRedact: handoffToRedact,
+  onOpenInOrganize: handoffToOrganize,
+  onOpenInSign: handoffToSign,
+});
+
+const ocrCtrl = createOcrController({
+  escapeHtml,
+  formatBytes,
+  renderModeSwitcher,
+  ICONS,
+  ocrBasePath: isJw ? '../ocr/' : './ocr/',
+  onRender: () => render(),
+  onOpenInView: handoffToViewText,
+  onOpenInRedact: handoffToRedact,
+});
+
 const organizeCtrl = createOrganizeController({
   escapeHtml,
   formatBytes,
@@ -1834,11 +1870,25 @@ const signCtrl = createSignController({
   onOpenInOrganize: handoffToOrganize,
 });
 
+// Global clipboard paste handler for Image OCR mode (Win+Shift+S / Cmd+Shift+4 -> Ctrl+V)
+window.addEventListener('paste', (e) => {
+  if (state.appMode !== 'ocr') return;
+  const activeTag = document.activeElement?.tagName?.toUpperCase();
+  if (activeTag === 'TEXTAREA' || activeTag === 'INPUT') {
+    // Allow normal text pasting inside the extracted text box unless clipboard contains an image
+    const hasImg = Array.from(e.clipboardData?.items || []).some((it) => it.type?.startsWith('image/'));
+    if (!hasImg) return;
+  }
+  ocrCtrl.handleClipboardPasteEvent(e);
+});
+
 // ============================================================================
 // Main Render & Event Binding
 // ============================================================================
 function renderJwFooter() {
-  if (!isJw) return '';
+  const switchHref = isJw ? '../' : './jw/';
+  const switchLabel = isJw ? 'Japandi Edition' : 'JW Edition';
+  const switchTitle = isJw ? 'Switch to Japandi Minimalist Edition' : 'Switch to JW Brand Kit Edition';
   return `
     <footer class="jw-footer">
       <div class="jw-footer-inner">
@@ -1849,7 +1899,7 @@ function renderJwFooter() {
         </div>
         <div class="jw-footer-meta">
           <span>100% Offline · Zero Uploads</span>
-          <a href="../" title="Switch to Japandi Minimalist Edition">Japandi Edition</a>
+          <a href="${switchHref}" title="${switchTitle}">${switchLabel}</a>
         </div>
       </div>
     </footer>
@@ -1861,7 +1911,11 @@ function render() {
   if (!root) return;
 
   let bodyHtml = '';
-  if (state.appMode === 'merge') {
+  if (state.appMode === 'view') {
+    bodyHtml = viewCtrl.renderMain();
+  } else if (state.appMode === 'ocr') {
+    bodyHtml = ocrCtrl.renderMain();
+  } else if (state.appMode === 'merge') {
     bodyHtml = renderMergeScreen();
   } else if (state.appMode === 'organize') {
     bodyHtml = organizeCtrl.renderScreen();
@@ -1887,7 +1941,7 @@ function render() {
 }
 
 function bindEvents() {
-  // Mode Switcher (Redact / Merge / Organize / Sign)
+  // Mode Switcher (View / Redact / Merge / Organize / Sign / OCR)
   document.querySelectorAll('[data-mode]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const next = btn.getAttribute('data-mode');
@@ -1897,6 +1951,8 @@ function bindEvents() {
         render();
         if (state.appMode === 'redact' && state.doc?.type === 'pdf') {
           requestAnimationFrame(() => renderAllPdfCanvases());
+        } else if (state.appMode === 'view') {
+          requestAnimationFrame(() => viewCtrl.renderPdfCanvases());
         } else if (state.appMode === 'organize' && organizeCtrl.hasDoc()) {
           requestAnimationFrame(() => organizeCtrl.renderThumbnails());
         } else if (state.appMode === 'sign' && signCtrl.hasDoc()) {
@@ -1906,7 +1962,11 @@ function bindEvents() {
     });
   });
 
-  if (state.appMode === 'organize') {
+  if (state.appMode === 'view') {
+    viewCtrl.bindEvents();
+  } else if (state.appMode === 'ocr') {
+    ocrCtrl.bindEvents();
+  } else if (state.appMode === 'organize') {
     organizeCtrl.bindEvents();
   } else if (state.appMode === 'sign') {
     signCtrl.bindEvents();

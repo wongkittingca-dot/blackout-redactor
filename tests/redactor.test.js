@@ -389,3 +389,45 @@ describe('Offline PDF Sign, Stamp, Fill, Watermark & Page Numbers', () => {
     expect(reloaded.previewText).toContain('2 / 2');
   });
 });
+
+describe('View & Rich Text Editor Handler', () => {
+  it('sanitizes untrusted HTML by stripping scripts, event handlers, and javascript: links', async () => {
+    const { sanitizeRichHtml, markdownToRichHtml } = await import('../src/handlers/richDocHandler.js');
+    const dirty =
+      '<h1>Report</h1><script>alert(1)</script><p onclick="evil()">Hello <a href="javascript:alert(2)">bad</a> and <a href="https://example.com">safe</a></p><iframe src="https://evil.test"></iframe>';
+    const clean = sanitizeRichHtml(dirty);
+
+    expect(clean).toContain('<h1>Report</h1>');
+    expect(clean).not.toContain('<script');
+    expect(clean).not.toContain('<iframe');
+    expect(clean).not.toContain('onclick');
+    expect(clean).not.toContain('javascript:');
+    expect(clean).toContain('href="https://example.com"');
+
+    const mdHtml = markdownToRichHtml('# Title\n\n**Bold** and *italic*\n\n- Item A\n- Item B');
+    expect(mdHtml).toContain('<h1>Title</h1>');
+    expect(mdHtml).toContain('<strong>Bold</strong>');
+    expect(mdHtml).toContain('<em>italic</em>');
+    expect(mdHtml).toContain('<ul>');
+    expect(mdHtml).toContain('<li>Item A</li>');
+  });
+
+  it('exports edited rich HTML to a valid metadata-free DOCX and reloads its formatting', async () => {
+    const { exportRichHtmlToDocx, docxToRichHtml, richHtmlToPlainText } = await import(
+      '../src/handlers/richDocHandler.js'
+    );
+    const html =
+      '<h1>Quarterly Summary</h1><p>Status is <strong>Approved</strong> with <em>no blockers</em>.</p><ul><li>First milestone</li><li>Second milestone</li></ul>';
+    const exported = await exportRichHtmlToDocx(html, 'summary_notes');
+    expect(exported.fileName).toBe('summary_notes.docx');
+
+    const file = new File([exported.blob], exported.fileName, {
+      type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    });
+    const reloadedHtml = await docxToRichHtml(file);
+    expect(reloadedHtml).toContain('<h1>Quarterly Summary</h1>');
+    expect(reloadedHtml).toContain('<strong>Approved</strong>');
+    expect(reloadedHtml).toContain('<em>no blockers</em>');
+    expect(richHtmlToPlainText(reloadedHtml)).toContain('First milestone');
+  });
+});
