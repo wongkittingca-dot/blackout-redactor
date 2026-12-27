@@ -53,8 +53,9 @@ export function mountFolioApp(config = {}) {
 const history = createHistoryManager(60);
 
 const state = {
-  appMode: 'redact', // 'redact' | 'merge'
+  appMode: 'view', // 'view' | 'redact' | 'merge' | 'organize' | 'sign' | 'ocr'
   doc: null,
+  originalFile: null,
   fileSize: 0,
   matches: [],
   manualBoxes: [], // For PDF manual touch-drawn boxes: { id, pageNumber, x, y, w, h }
@@ -85,14 +86,15 @@ const state = {
   mergeResult: null,
 };
 
-// Support Android Chrome PWA File Handling API (LaunchQueue)
+// Support Android/Windows Chrome PWA File Handling API (LaunchQueue) — opens in View (Read) mode by default
 if ('launchQueue' in window) {
   window.launchQueue.setConsumer(async (launchParams) => {
     if (!launchParams.files || launchParams.files.length === 0) return;
     try {
       const handle = launchParams.files[0];
       const file = await handle.getFile();
-      await openFile(file);
+      state.appMode = 'view';
+      await viewCtrl.openFile(file);
     } catch (err) {
       state.errorMessage = `Could not open launched file: ${err.message}`;
       render();
@@ -102,7 +104,7 @@ if ('launchQueue' in window) {
 
 // Keyboard shortcuts for Undo (Ctrl/Cmd+Z) and Redo (Ctrl/Cmd+Shift+Z / Ctrl+Y)
 window.addEventListener('keydown', (e) => {
-  if (!state.doc) return;
+  if (state.appMode !== 'redact' || !state.doc) return;
   const tag = document.activeElement?.tagName;
   if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
   const mod = e.metaKey || e.ctrlKey;
@@ -228,12 +230,14 @@ async function openFile(file) {
   try {
     const doc = await loadDocument(file);
     state.doc = doc;
+    state.originalFile = file;
     state.fileSize = file.size || 0;
     state.activeTab = 'document';
     runScan(false);
   } catch (err) {
     state.errorMessage = err?.message || 'Unable to parse this file locally.';
     state.doc = null;
+    state.originalFile = null;
     state.matches = [];
   } finally {
     state.loadingMessage = '';
@@ -1106,6 +1110,7 @@ function renderWorkspace() {
 
   return `
     <main class="main-content with-dock">
+      ${renderModeSwitcher()}
       <section class="workspace">
         ${
           state.errorMessage
@@ -1886,9 +1891,9 @@ window.addEventListener('paste', (e) => {
 // Main Render & Event Binding
 // ============================================================================
 function renderJwFooter() {
-  const switchHref = isJw ? '../' : './jw/';
-  const switchLabel = isJw ? 'Japandi Edition' : 'JW Edition';
-  const switchTitle = isJw ? 'Switch to Japandi Minimalist Edition' : 'Switch to JW Brand Kit Edition';
+  const switchLinkHtml = isJw
+    ? `<a href="../" title="Switch to Japandi Minimalist Edition">Japandi Edition</a>`
+    : '';
   return `
     <footer class="jw-footer">
       <div class="jw-footer-inner">
@@ -1899,7 +1904,7 @@ function renderJwFooter() {
         </div>
         <div class="jw-footer-meta">
           <span>100% Offline · Zero Uploads</span>
-          <a href="${switchHref}" title="${switchTitle}">${switchLabel}</a>
+          ${switchLinkHtml}
         </div>
       </div>
     </footer>
@@ -1943,21 +1948,48 @@ function render() {
 function bindEvents() {
   // Mode Switcher (View / Redact / Merge / Organize / Sign / OCR)
   document.querySelectorAll('[data-mode]').forEach((btn) => {
-    btn.addEventListener('click', () => {
+    btn.addEventListener('click', async () => {
       const next = btn.getAttribute('data-mode');
-      if (next && next !== state.appMode) {
-        state.appMode = next;
-        state.errorMessage = '';
-        render();
-        if (state.appMode === 'redact' && state.doc?.type === 'pdf') {
-          requestAnimationFrame(() => renderAllPdfCanvases());
-        } else if (state.appMode === 'view') {
-          requestAnimationFrame(() => viewCtrl.renderPdfCanvases());
-        } else if (state.appMode === 'organize' && organizeCtrl.hasDoc()) {
-          requestAnimationFrame(() => organizeCtrl.renderThumbnails());
-        } else if (state.appMode === 'sign' && signCtrl.hasDoc()) {
-          requestAnimationFrame(() => signCtrl.renderCanvases());
+      if (!next || next === state.appMode) return;
+      const prev = state.appMode;
+      state.appMode = next;
+      state.errorMessage = '';
+
+      // Carry open document smoothly from View into Redact / Organize / Sign if target module is empty
+      if (prev === 'view' && viewCtrl.hasDoc()) {
+        if (next === 'redact' && !state.doc) {
+          const active = await viewCtrl.getActiveFile();
+          if (active?.file) {
+            await openFile(active.file);
+            return;
+          }
+        } else if (next === 'organize' && !organizeCtrl.hasDoc()) {
+          const active = await viewCtrl.getActiveFile();
+          if (active?.isPdf && active.file) {
+            await organizeCtrl.openPdf(active.file);
+            return;
+          }
+        } else if (next === 'sign' && !signCtrl.hasDoc()) {
+          const active = await viewCtrl.getActiveFile();
+          if (active?.isPdf && active.file) {
+            await signCtrl.openPdf(active.file);
+            return;
+          }
         }
+      } else if (prev === 'redact' && next === 'view' && !viewCtrl.hasDoc() && state.originalFile) {
+        await viewCtrl.openFile(state.originalFile);
+        return;
+      }
+
+      render();
+      if (state.appMode === 'redact' && state.doc?.type === 'pdf') {
+        requestAnimationFrame(() => renderAllPdfCanvases());
+      } else if (state.appMode === 'view') {
+        requestAnimationFrame(() => viewCtrl.renderPdfCanvases());
+      } else if (state.appMode === 'organize' && organizeCtrl.hasDoc()) {
+        requestAnimationFrame(() => organizeCtrl.renderThumbnails());
+      } else if (state.appMode === 'sign' && signCtrl.hasDoc()) {
+        requestAnimationFrame(() => signCtrl.renderCanvases());
       }
     });
   });
@@ -2056,6 +2088,7 @@ function bindEvents() {
 
   document.getElementById('btn-new-file')?.addEventListener('click', () => {
     state.doc = null;
+    state.originalFile = null;
     state.matches = [];
     state.manualBoxes = [];
     state.exportResult = null;

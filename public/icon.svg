@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect x="20" y="20" width="472" height="472" rx="108" fill="#2C302E" stroke="#D5CFC4" stroke-width="22"/>
+  <rect x="20" y="20" width="472" height="472" rx="108" fill="#1C70DA" stroke="#EEEEEE" stroke-width="22"/>
   <g transform="translate(86 436) scale(0.354)">
-    <path fill="#FAF8F3" d="M220-80q-24 0-42-18t-18-42v-680q0-24 18-42t42-18h340l240 240v116h-60v-76H520v-220H220v680h280v60H220Z"/>
-    <path fill="#E8755A" d="M560-80v-123l221-220q9-9 20-13t22-4q12 0 23 4.5t20 13.5l37 37q9 9 13 20t4 22q0 11-4.5 22.5T902.09-300L683-80H560Zm60-60h38l121-122-18-19-19-18-122 121v38Z"/>
+    <path fill="#FFFFFF" d="M220-80q-24 0-42-18t-18-42v-680q0-24 18-42t42-18h340l240 240v116h-60v-76H520v-220H220v680h280v60H220Z"/>
+    <path fill="#FFDE15" d="M560-80v-123l221-220q9-9 20-13t22-4q12 0 23 4.5t20 13.5l37 37q9 9 13 20t4 22q0 11-4.5 22.5T902.09-300L683-80H560Zm60-60h38l121-122-18-19-19-18-122 121v38Z"/>
   </g>
 </svg>

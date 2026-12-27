@@ -147,7 +147,7 @@ export function createViewEditController(ctx) {
       originalFile: null,
     };
     view.docTitle = fileName;
-    view.editMode = true;
+    view.editMode = false;
     view.dirty = true;
     onRender();
   }
@@ -681,7 +681,25 @@ export function createViewEditController(ctx) {
     });
   }
 
+  async function getActiveFile() {
+    if (!view.doc) return null;
+    if (view.doc.kind === 'pdf' && view.doc.originalFile) {
+      return { file: view.doc.originalFile, isPdf: true };
+    }
+    if (!view.dirty && view.doc.originalFile) {
+      return { file: view.doc.originalFile, isPdf: false };
+    }
+    syncEditorHtml();
+    const res = await exportRichHtmlToDocx(view.doc.html, view.docTitle || 'document');
+    const file = new File([res.blob], res.fileName, {
+      type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    });
+    return { file, isPdf: false };
+  }
+
   return {
+    hasDoc: () => Boolean(view.doc),
+    getActiveFile,
     openFile,
     openNewBlankDocument,
     openFromText,
